@@ -1,0 +1,51 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * MCUboot in firmware updater mode, as on the nRF54LM20 dongle: MCUboot, one application slot
+ * and the firmware loader in slot 1. Only the loader and the application are ever written
+ * after the first flash, each through its own slot.
+ */
+
+&cpuapp_rram {
+	reg = <0x0 DT_SIZE_K(1940)>;
+
+	partitions {
+		ranges;
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0x0 DT_SIZE_K(24)>;
+		};
+
+		slot0_partition: partition@6000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x6000 DT_SIZE_K(1776)>;
+		};
+
+		slot1_partition: partition@1c2000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0x1c2000 DT_SIZE_K(124)>;
+		};
+
+		storage_partition: partition@1e1000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x1e1000 DT_SIZE_K(16)>;
+		};
+	};
+};
+
+&uicr {
+	bl_storage: uicr@500 {
+		reg = <0x500 0x460>;
+	};
+};

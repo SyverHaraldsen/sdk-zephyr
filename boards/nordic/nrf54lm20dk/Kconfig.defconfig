@@ -8,6 +8,50 @@ config HW_STACK_PROTECTION
 
 endif # BOARD_NRF54LM20DK_NRF54LM20A_CPUAPP || BOARD_NRF54LM20DK_NRF54LM20B_CPUAPP
 
+if BOARD_NRF54LM20DK_NRF54LM20B_CPUAPP
+
+config SPACETAG_LOADER_ENTRY
+	bool "Restart into the firmware loader on an MCUmgr reset over USB"
+	default y
+	depends on !MCUBOOT
+	select USB_DEVICE_STACK_NEXT
+	select UART_LINE_CTRL
+	select NET_BUF
+	select ZCBOR
+	select CRC
+	select BASE64
+	select MCUMGR
+	select MCUMGR_TRANSPORT_UART
+	select UART_MCUMGR
+	select MCUMGR_GRP_OS
+	select REBOOT
+	select RETAINED_MEM
+	select RETENTION
+	select RETENTION_BOOT_MODE
+	select MCUMGR_GRP_OS_RESET_BOOT_MODE
+	select MCUMGR_GRP_OS_MCUMGR_PARAMS
+	help
+	  Lets a host restart the chip into the firmware loader with an MCUmgr reset over the USB
+	  serial port, so `west flash` needs no button and no application code. Costs about 40 kB
+	  of flash. Set it to n to use USB for something else.
+
+config CDC_ACM_SERIAL_INITIALIZE_AT_BOOT
+	default y if SPACETAG_LOADER_ENTRY
+
+config MCUMGR_TRANSPORT_NETBUF_SIZE
+	default 1220 if SPACETAG_LOADER_ENTRY
+
+config MCUMGR_TRANSPORT_WORKQUEUE_STACK_SIZE
+	default 4608 if SPACETAG_LOADER_ENTRY
+
+config SYSTEM_WORKQUEUE_STACK_SIZE
+	default 2304 if SPACETAG_LOADER_ENTRY
+
+config MAIN_STACK_SIZE
+	default 2176 if SPACETAG_LOADER_ENTRY
+
+endif # BOARD_NRF54LM20DK_NRF54LM20B_CPUAPP
+
 if BOARD_NRF54LM20DK_NRF54LM20A_CPUAPP_NS || BOARD_NRF54LM20DK_NRF54LM20B_CPUAPP_NS
 
 # By default, if we build for a Non-Secure version of the board,

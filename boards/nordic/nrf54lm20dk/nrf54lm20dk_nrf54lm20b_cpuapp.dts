@@ -16,8 +16,27 @@
 	chosen {
 		zephyr,code-partition = &slot0_partition;
 		zephyr,sram = &cpuapp_sram_app;
+		zephyr,boot-mode = &boot_mode0;
+		zephyr,uart-mcumgr = &cdc_acm_uart0;
 	};
 };
 
-/* Include default memory partition configuration file */
-#include <vendor/nordic/nrf54lm20b_cpuapp_partition.dtsi>
+/* The application restarts into the firmware loader when MCUboot finds this boot mode */
+&gpregret1 {
+	status = "okay";
+
+	boot_mode0: boot_mode@0 {
+		compatible = "zephyr,retention";
+		status = "okay";
+		reg = <0x0 0x1>;
+	};
+};
+
+/* MCUmgr over USB, used by the application to be asked to restart into the loader */
+&zephyr_udc0 {
+	cdc_acm_uart0: cdc_acm_uart0 {
+		compatible = "zephyr,cdc-acm-uart";
+	};
+};
+
+#include "spacetag_partitions.dtsi"
